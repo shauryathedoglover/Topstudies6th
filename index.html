@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class 6 SST Hub | Full Course</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #3b82f6;
+            --text: #f8fafc;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            padding-bottom: 50px;
+        }
+
+        header {
+            background: var(--card-bg);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid var(--accent);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .search-box {
+            width: 90%;
+            max-width: 400px;
+            padding: 12px;
+            border-radius: 25px;
+            border: none;
+            margin-top: 10px;
+            font-size: 16px;
+            background: #334155;
+            color: white;
+        }
+
+        #chapters-container {
+            padding: 15px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media (min-width: 768px) {
+            #chapters-container { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .chapter-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid var(--accent);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .chapter-card:active { transform: scale(0.98); }
+
+        .chapter-card h3 { margin: 0 0 10px 0; color: var(--accent); font-size: 1.1rem; }
+
+        #content-view {
+            display: none;
+            padding: 20px;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .btn {
+            background: var(--accent);
+            color: white;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            margin: 10px 0;
+            width: 100%;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .summary-box { background: #334155; padding: 15px; border-radius: 10px; margin: 15px 0; line-height: 1.6; font-size: 0.95rem; }
+
+        .ai-tutor { border: 1px dashed var(--accent); padding: 15px; margin-top: 20px; border-radius: 10px; background: #1e293b; }
+
+        input[type="text"] { width: 100%; padding: 12px; box-sizing: border-box; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; margin-top: 10px; }
+        
+        #ai-response { margin-top: 10px; padding: 10px; border-radius: 5px; background: #0f172a; min-height: 20px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🌍 SST Smart Hub</h1>
+    <input type="text" class="search-box" id="search" placeholder="🔍 Search chapter...">
+</header>
+
+<div id="chapters-container"></div>
+
+<div id="content-view">
+    <button class="btn" onclick="goHome()" style="background: #ef4444;">⬅ Back to Menu</button>
+    <h2 id="view-title"></h2>
+    
+    <div class="summary-box">
+        <h4 style="margin-top:0; color:#3b82f6;">📖 Chapter Summary</h4>
+        <p id="view-summary"></p>
+    </div>
+
+    <button class="btn" id="video-link" style="background: #ff0000;">📺 Watch Video (Magnet Brains)</button>
+    
+    <div class="ai-tutor">
+        <h4>🤖 AI Tutor</h4>
+        <p style="font-size: 0.85rem; color: #94a3b8;">Ask for a "fact", "summary", or "exam tip".</p>
+        <input type="text" id="ai-input" placeholder="Type here...">
+        <button class="btn" onclick="askTutor()" style="margin-top:10px; background: #10b981;">Ask AI</button>
+        <div id="ai-response"></div>
+    </div>
+
+    <div style="margin-top: 20px;">
+        <h4>📝 Quick Quiz</h4>
+        <div id="quiz-area"></div>
+        <button class="btn" id="gen-quiz-btn" onclick="generateQuiz()" style="background: #8b5cf6;">Generate Quiz Question</button>
+    </div>
+</div>
+
+<script>
+const chapters = [
+    {
+        title: "Ch 3: Landforms and Life",
+        summary: "This chapter describes the different physical features of Earth like Mountains, Plateaus, and Plains. It explains how these landforms influence the climate of a region and the lifestyle, occupation, and food habits of the people living there.",
+        video: "https://www.youtube.com/watch?v=U4hS9mwKaFw",
+        facts: ["Mountains have steep slopes and high peaks.", "Plains are the most populated landforms.", "Plateaus are rich in mineral resources."],
+        tip: "Remember: Landforms are created by internal (volcanoes/earthquakes) and external (rivers/wind) forces."
+    },
+    {
+        title: "Ch 7: India's Cultural Roots",
+        summary: "Focuses on the ancient traditions of India, including the Vedic period, the Upanishads, and the development of Indian philosophy. It highlights how ancient values of 'Vasudhaiva Kutumbakam' (the world is one family) started.",
+        video: "https://www.youtube.com/watch?v=DXxKuS7UiGY",
+        facts: ["There are four Vedas: Rig, Sama, Yajur, and Atharva.", "The word 'Veda' means knowledge.", "Ancient India was a hub of education and philosophy."],
+        tip: "Focus on the meaning of 'Dharma' in ancient Indian context for your exams."
+    },
+    {
+        title: "Ch 8: Unity in Diversity",
+        summary: "Explains how India remains one nation despite having hundreds of languages, various religions, and different food habits. Diversity is our strength, not a weakness.",
+        video: "https://www.youtube.com/watch?v=uY4c9JH_0tU",
+        facts: ["India has 22 official languages.", "Geography often creates diversity in clothing and food.", "The phrase 'Unity in Diversity' was coined by Jawaharlal Nehru."],
+        tip: "Think of examples from your own classroom to explain diversity!"
+    },
+    {
+        title: "Ch 9: Family and Community",
+        summary: "Discusses the importance of family as the primary unit of society. It explores different types of families (Nuclear and Joint) and how communities work together for mutual support.",
+        video: "https://www.youtube.com/watch?v=hBAnWq72F6M",
+        facts: ["Family is our first school of learning.", "Communities help us fulfill needs we cannot meet alone.", "Respecting elders is a core value in Indian families."],
+        tip: "Be ready to list the differences between a neighborhood and a community."
+    },
+    {
+        title: "Ch 10-12: Grassroots Democracy",
+        summary: "These chapters cover local self-government. Part 1 introduces the concept; Part 2 focuses on Rural areas (Panchayati Raj); Part 3 focuses on Urban areas (Municipalities).",
+        video: "https://www.youtube.com/watch?v=3k6DkE5_n3E",
+        facts: ["The Gram Sabha is the heart of a village.", "A Sarpanch is the head of the Panchayat.", "Municipal Corporations look after big cities like Delhi or Mumbai."],
+        tip: "Learn the 3 levels: Gram Panchayat (Village), Block Samiti (Block), Zila Parishad (District)."
+    },
+    {
+        title: "Ch 13: The Value of Work",
+        summary: "Highlights that all work, whether mental or physical, is important. It teaches the 'Dignity of Labour' and why we should respect everyone from a doctor to a sanitation worker.",
+        video: "https://www.youtube.com/watch?v=I05n81-kIws",
+        facts: ["Work provides income and social identity.", "No work is 'low' or 'high'.", "Teamwork is essential in every job."],
+        tip: "Give an example of how a strike by one type of worker (like cleaners) affects the whole city."
+    },
+    {
+        title: "Ch 14: Economic Activities Around Us",
+        summary: "Introduces Primary (farming/mining), Secondary (manufacturing), and Tertiary (services like teaching/banking) sectors. It explains how goods reach from the factory to our homes.",
+        video: "https://www.youtube.com/watch?v=L_4R9T-p_M4",
+        facts: ["Agriculture is a primary activity.", "Transportation is a service (Tertiary) activity.", "Production, Distribution, and Consumption are the three pillars of economy."],
+        tip: "Look at an item in your bag and trace its journey from raw material to a finished product."
+    }
+];
+
+function loadChapters() {
+    const container = document.getElementById('chapters-container');
+    container.innerHTML = "";
+    chapters.forEach((ch, index) => {
+        const card = document.createElement('div');
+        card.className = 'chapter-card';
+        card.innerHTML = `<h3>${ch.title}</h3><p style="font-size:0.8rem; color:#94a3b8;">${ch.summary.substring(0, 70)}...</p>`;
+        card.onclick = () => showChapter(index);
+        container.appendChild(card);
+    });
+}
+
+let activeIndex = 0;
+
+function showChapter(index) {
+    activeIndex = index;
+    const ch = chapters[index];
+    document.getElementById('chapters-container').style.display = 'none';
+    document.getElementById('content-view').style.display = 'block';
+    document.getElementById('view-title').innerText = ch.title;
+    document.getElementById('view-summary').innerText = ch.summary;
+    document.getElementById('video-link').onclick = () => window.open(ch.video, '_blank');
+    document.getElementById('ai-response').innerText = "Hello! Ask me something about " + ch.title;
+    document.getElementById('quiz-area').innerHTML = "";
+    window.scrollTo(0,0);
+}
+
+function goHome() {
+    document.getElementById('chapters-container').style.display = 'grid';
+    document.getElementById('content-view').style.display = 'none';
+}
+
+function askTutor() {
+    const input = document.getElementById('ai-input').value.toLowerCase();
+    const response = document.getElementById('ai-response');
+    const ch = chapters[activeIndex];
+    
+    if(input.includes("fact")) {
+        response.innerHTML = "<b>💡 Fact:</b> " + ch.facts[Math.floor(Math.random()*ch.facts.length)];
+    } else if (input.includes("summary")) {
+        response.innerHTML = "<b>📖 Summary:</b> " + ch.summary;
+    } else if (input.includes("tip")) {
+        response.innerHTML = "<b>🎯 Exam Tip:</b> " + ch.tip;
+    } else {
+        response.innerText = "Try asking: 'Tell me a fact', 'Give me a summary', or 'Give me an exam tip'.";
+    }
+}
+
+function generateQuiz() {
+    const ch = chapters[activeIndex];
+    const fact = ch.facts[Math.floor(Math.random()*ch.facts.length)];
+    const quizArea = document.getElementById('quiz-area');
+    quizArea.innerHTML = `
+        <div style="background:#0f172a; padding:15px; border-radius:10px;">
+            <p><b>Question:</b> True or False? <br> "${fact}"</p>
+            <button class='btn' onclick='alert("✅ Correct! This is a key fact from the chapter.")' style="background:#10b981; width:45%; margin-right:5%;">True</button>
+            <button class='btn' onclick='alert("❌ Not quite! This statement is actually a fact from the text.")' style="background:#ef4444; width:45%;">False</button>
+        </div>`;
+}
+
+// Search Logic
+document.getElementById('search').addEventListener('input', (e) => {
+    const val = e.target.value.toLowerCase();
+    const cards = document.getElementsByClassName('chapter-card');
+    Array.from(cards).forEach(card => {
+        const text = card.innerText.toLowerCase();
+        card.style.display = text.includes(val) ? "block" : "none";
+    });
+});
+
+loadChapters();
+</script>
+</body>
+</html>
